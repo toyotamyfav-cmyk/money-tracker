@@ -596,6 +596,26 @@ $('#cancelDel').onclick=()=>{$('#confirmRow').hidden=true};
 $('#yesDel').onclick=async()=>{if(!S.edit)return;const b=$('#yesDel');b.disabled=true;
   try{await withRetry(()=>S.col.doc(S.edit.id).delete());closeSheet();toast('Transaction deleted')}catch(x){fail(writeMsg(x))}finally{b.disabled=false}};
 
+
+// ---------- device-only storage (used until Firebase is connected) ----------
+window.__localDb=function(){
+  const KEY='mt-local-v1';let data={};
+  try{data=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{data={}}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}};
+  const subs=new Set();const fire=()=>setTimeout(()=>subs.forEach(f=>f()),0);
+  const parent=p=>p.split('/').slice(0,-1).join('/');
+  const snap=p=>({id:p.split('/').pop(),exists:p in data,data:()=>data[p]?JSON.parse(JSON.stringify(data[p])):undefined,metadata:{fromCache:false,hasPendingWrites:false}});
+  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const doc=path=>({id:path.split('/').pop(),path,
+    set:async d=>{data[path]=JSON.parse(JSON.stringify(d));save();fire()},
+    delete:async()=>{delete data[path];save();fire()},
+    onSnapshot(next){const f=()=>next(snap(path));subs.add(f);setTimeout(f,0);return()=>subs.delete(f)},
+    collection:c=>col(path+'/'+c)});
+  const col=path=>({path,doc:id=>doc(path+'/'+(id||uid())),
+    onSnapshot(next){const f=()=>{const d=Object.keys(data).filter(k=>parent(k)===path).map(snap);next({docs:d,size:d.length,empty:!d.length,metadata:{fromCache:false}})};subs.add(f);setTimeout(f,0);return()=>subs.delete(f)}});
+  addEventListener('storage',e=>{if(e.key===KEY){try{data=JSON.parse(e.newValue||'{}')||{}}catch{}fire()}});
+  return{doc};
+};
 // ---------- boot (Firebase sign-in calls window.__app) ----------
 window.__app={
   signedOut(o={}){S.db=null;$('#gSign').hidden=!!o.noButton;$('#gateMsg').textContent=o.msg||'Sign in with Google to see your balance. Your entries are saved to your account, and nobody else can see them.';renderAll()},
@@ -603,7 +623,8 @@ window.__app={
   start(api){
     S.db=api.db;S.uid=api.uid;S.pRef=api.db.doc(`users/${api.uid}`);S.col=S.pRef.collection('txns');
     if(api.photo){$('#avatar').src=api.photo;$('#avatar').hidden=false}
-    $('#acct').textContent=`Signed in as ${api.name||'you'}${api.email&&api.email!==api.name?' ('+api.email+')':''}. Only you can see your entries.`;
+    $('#acct').textContent=api.local?'Your entries are saved on this device only. Google sign-in turns on once Firebase is connected.':`Signed in as ${api.name||'you'}${api.email&&api.email!==api.name?' ('+api.email+')':''}. Only you can see your entries.`;
+    $('#signOut').hidden=!!api.local;
     renderAll();
     const banner=$('#banner');const timer=setTimeout(()=>{if(!S.loaded){banner.textContent="Can't reach the server. Entries you add are kept on this device and sync when you're back online.";banner.hidden=false}},10000);
     S.pRef.onSnapshot(s=>{if(s.exists){const d=s.data();const arr=x=>Array.isArray(x)?x.filter(c=>typeof c==='string').slice(0,60):[];
@@ -634,7 +655,7 @@ const firebaseConfig = {
 // ======================================================================================================
 const app = window.__app;
 if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('PASTE')) {
-  app.signedOut({noButton: true, msg: 'Setup needed: paste your Firebase config into index.html (see README).'});
+  app.start({db: window.__localDb(), uid: 'local', name: '', local: true});
 } else {
   try {
     const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
