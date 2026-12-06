@@ -213,9 +213,21 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
 .cday:disabled{opacity:.3}
 .cfoot{margin-top:14px;font-size:14px;color:var(--mute);text-align:center}
 .toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;font-weight:600;z-index:60;animation:up .2s;max-width:calc(100% - 32px)}
-.gate{max-width:440px;margin:40px auto;text-align:center}
-.gate .hero{text-align:left;margin-bottom:28px}
-.gbtn{background:#fff;color:#1f1f1f;border:1px solid #dadce0;margin-top:20px;padding:12px 22px;font-size:16px;border-radius:14px;min-height:50px}
+.gate{max-width:440px;margin:24px auto 40px}
+.authcard{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:22px}
+.gbtn{width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;margin-top:18px;font-size:17px;border-radius:16px;min-height:54px}
+.or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:14px;margin:18px 0 2px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.authcard .field{margin-top:14px}
+.authcard input[type=text],.authcard input[type=password]{height:52px;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:0 14px;font-size:16px;width:100%}
+.pw{position:relative}
+.pw input{padding-right:70px!important}
+.pw button{position:absolute;right:6px;top:6px;height:40px;border:0;background:none;color:var(--acc);font-weight:600;padding:0 10px}
+#aSubmit{width:100%;margin-top:18px;min-height:54px;font-size:17px;border-radius:16px;background:var(--acc);color:#fff}
+#aSubmit:disabled{opacity:.6}
+.link{display:block;margin:14px auto 0;border:0;background:none;color:var(--acc);font-weight:600;padding:8px}
+.okmsg{color:var(--in);font-size:14px;margin:10px 0 0}
+.banner button{margin-left:8px;border:0;background:var(--acc);color:#fff;border-radius:10px;padding:6px 12px;font-weight:600}
 .gbtn svg{width:20px;height:20px}
 @keyframes up{from{transform:translateY(16px);opacity:0}}
 @keyframes fade{from{opacity:0}}
@@ -254,12 +266,24 @@ main{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(1
 
 <main class="wrap">
   <div class="banner" id="banner" hidden></div>
+  <div class="banner" id="moveBanner" hidden></div>
   <div class="gate" id="gate" hidden>
-    <div class="hero"><div class="r1"><div><div class="k">Current balance</div><div class="bal num">$0.00</div></div></div></div>
-    <p class="ptitle" style="font-size:32px">Your private money tracker</p>
-    <p class="note" style="font-size:16px" id="gateMsg">Checking your sign-in…</p>
-    <button class="btn gbtn" id="gSign" hidden><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
-    <p class="err" id="gErr" hidden></p>
+    <p class="eyebrow">Welcome</p><h1 class="ptitle">Money</h1>
+    <p class="note" style="font-size:16px;margin-bottom:22px" id="gateMsg">Checking your sign-in…</p>
+    <div class="authcard" id="authCard" hidden>
+      <div class="seg" id="authSeg"><button type="button" data-m="in" aria-pressed="true">Sign in</button><button type="button" data-m="up" aria-pressed="false">Create account</button></div>
+      <button class="btn gbtn" id="gSign" type="button"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+      <div class="or"><span>or with email</span></div>
+      <form id="authForm" novalidate>
+        <div class="field" id="nameField" hidden><label for="aName">Your name</label><input type="text" id="aName" autocomplete="name" maxlength="60"></div>
+        <div class="field"><label for="aEmail">Email</label><input type="text" id="aEmail" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false"></div>
+        <div class="field"><label for="aPass">Password</label><div class="pw"><input type="password" id="aPass" autocomplete="current-password"><button type="button" id="aShow" aria-label="Show password">Show</button></div></div>
+        <div class="field" id="pass2Field" hidden><label for="aPass2">Confirm password</label><input type="password" id="aPass2" autocomplete="new-password"></div>
+        <p class="err" id="gErr" hidden></p><p class="okmsg" id="gOk" hidden></p>
+        <button class="btn primary" type="submit" id="aSubmit">Sign in</button>
+        <button class="link" type="button" id="aForgot">Forgot password?</button>
+      </form>
+    </div>
   </div>
 
   <section class="view" id="v-home">
@@ -497,7 +521,7 @@ function renderSettings(){
   $('#exportSub').textContent=`Download ${S.txns.length} saved record${S.txns.length===1?'':'s'}`;
 }
 function renderAll(){
-  $('#gate').hidden=!!S.db;
+  $('#gate').hidden=!!S.db;$('#tabs').hidden=!S.db;
   $$('.view').forEach(v=>v.hidden=!S.db||v.id!=='v-'+S.view);
   $$('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.v===S.view?'page':'false'));
   if(!S.db)return;
@@ -716,8 +740,9 @@ window.__localDb=function(){
 };
 // ---------- boot (Firebase sign-in calls window.__app) ----------
 window.__app={
-  signedOut(o={}){S.db=null;$('#gSign').hidden=!!o.noButton;$('#gateMsg').textContent=o.msg||'Sign in with Google to see your balance. Your entries are saved to your account, and nobody else can see them.';renderAll()},
-  error(m){const e=$('#gErr');e.textContent=m||'';e.hidden=!m},
+  signedOut(o={}){S.db=null;$('#authCard').hidden=!!o.noButton;$('#gateMsg').textContent=o.msg||'Sign in to see your balance. Your entries are saved to your account, and nobody else can see them.';renderAll()},
+  error(m){const e=$('#gErr');e.textContent=m||'';e.hidden=!m;if(m)$('#gOk').hidden=true;$('#aSubmit').disabled=false},
+  ok(m){const e=$('#gOk');e.textContent=m||'';e.hidden=!m;if(m)$('#gErr').hidden=true;$('#aSubmit').disabled=false},
   start(api){
     S.db=api.db;S.pRef=api.db.doc(`users/${api.uid}`);S.col=S.pRef.collection('txns');S.name=api.name||'';
     if(api.photo){$('#avatar').src=api.photo;$('#avatar').hidden=false;const im=new Image();im.alt='';im.src=api.photo;$('#idIc').replaceChildren(im)}
@@ -725,6 +750,7 @@ window.__app={
     $('#acct').textContent=api.local?'Saved on this device. Google sign-in turns on once Firebase is connected.':(api.email||'Signed in with Google');
     $('#signOutBox').hidden=!!api.local;
     renderAll();
+    if(!api.local)offerMigration();
     const banner=$('#banner');const timer=setTimeout(()=>{if(!S.loaded){banner.textContent="Can't reach the server. Entries you add are kept on this device and sync when you're back online.";banner.hidden=false}},10000);
     S.pRef.onSnapshot(s=>{if(s.exists){const d=s.data();const arr=x=>Array.isArray(x)?x.filter(c=>typeof c==='string').slice(0,60):[];
       S.profile={startCents:Number.isSafeInteger(d.startCents)?d.startCents:0,customIn:arr(d.customIn),customOut:arr(d.customOut)}}renderAll()},()=>{});
@@ -734,6 +760,43 @@ window.__app={
   }
 };
 $('#gSign').onclick=()=>window.__auth&&window.__auth.signIn();
+let authMode='in';
+$('#authSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;authMode=b.dataset.m;
+  $$('#authSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('#nameField').hidden=$('#pass2Field').hidden=authMode!=='up';$('#aForgot').hidden=authMode==='up';
+  $('#aSubmit').textContent=authMode==='up'?'Create account':'Sign in';
+  $('#aPass').autocomplete=authMode==='up'?'new-password':'current-password';window.__app.error('');$('#gOk').hidden=true};
+$('#aShow').onclick=()=>{const p=$('#aPass'),show=p.type==='password';p.type=show?'text':'password';$('#aPass2').type=p.type;$('#aShow').textContent=show?'Hide':'Show'};
+$('#authForm').onsubmit=async e=>{e.preventDefault();const A=window.__auth,em=$('#aEmail').value.trim(),pw=$('#aPass').value;
+  if(!A)return;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return window.__app.error('Enter a valid email address.');
+  if(authMode==='up'){
+    if(!$('#aName').value.trim())return window.__app.error('Enter your name.');
+    if(pw.length<6)return window.__app.error('Use a password with at least 6 characters.');
+    if(pw!==$('#aPass2').value)return window.__app.error("The passwords don't match.");
+  }else if(!pw)return window.__app.error('Enter your password.');
+  window.__app.error('');$('#aSubmit').disabled=true;
+  authMode==='up'?A.emailSignUp($('#aName').value.trim(),em,pw):A.emailSignIn(em,pw)};
+$('#aForgot').onclick=()=>{const em=$('#aEmail').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return window.__app.error('Type your email above first, then tap Forgot password.');
+  window.__auth&&window.__auth.resetPassword(em)};
+// move entries saved on this phone (before sign-in existed) into the account
+function offerMigration(){
+  let data;try{data=JSON.parse(localStorage.getItem('mt-local-v1')||'{}')}catch{return}
+  const tx=Object.entries(data||{}).filter(([k])=>k.startsWith('users/local/txns/'));
+  const prof=data['users/local'];if(!tx.length&&!(prof&&prof.startCents))return;
+  const b=$('#moveBanner');b.hidden=false;b.textContent=`You have ${tx.length} entr${tx.length===1?'y':'ies'} saved on this phone from before you signed in. `;
+  const mv=document.createElement('button');mv.textContent='Move to my account';b.appendChild(mv);
+  const no=document.createElement('button');no.textContent='Not now';no.style.background='var(--soft)';no.style.color='var(--ink)';b.appendChild(no);
+  no.onclick=()=>{b.hidden=true};
+  mv.onclick=async()=>{mv.disabled=true;mv.textContent='Moving…';
+    try{for(const [k,v] of tx){const t=norm(k.split('/').pop(),v);if(t)await withRetry(()=>S.col.doc(t.id).set({type:t.type,cents:t.cents,note:t.note,category:t.category,ts:t.ts,createdAt:t.createdAt,updatedAt:Date.now()}))}
+      if(prof){const ci=[...new Set([...S.profile.customIn,...(prof.customIn||[])])].slice(0,60),co=[...new Set([...S.profile.customOut,...(prof.customOut||[])])].slice(0,60);
+        await saveProfile({startCents:S.profile.startCents||(Number.isSafeInteger(prof.startCents)?prof.startCents:0),customIn:ci,customOut:co})}
+      try{localStorage.removeItem('mt-local-v1')}catch{}
+      b.hidden=true;toast(`Moved ${tx.length} entr${tx.length===1?'y':'ies'} to your account`)}
+    catch(x){mv.disabled=false;mv.textContent='Try again';toast(writeMsg(x))}};
+}
 $('#signOut').onclick=()=>window.__auth&&window.__auth.signOut();
 applyTheme();{const v=location.hash.slice(1);S.view=VIEWS.includes(v)?v:'home'}
 renderAll();
@@ -767,7 +830,16 @@ if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('PASTE')) {
     provider.setCustomParameters({prompt: 'select_account'});
     const authMsg = e => ({
       'auth/unauthorized-domain': "This website's address isn't approved yet. In Firebase: Authentication > Settings > Authorized domains, add it.",
-      'auth/operation-not-allowed': "Google sign-in isn't turned on yet. In Firebase: Authentication > Sign-in method > Google > Enable.",
+      'auth/operation-not-allowed': "This sign-in method isn't turned on yet. In Firebase: Authentication > Sign-in method, enable Google and Email/Password.",
+      'auth/invalid-credential': 'Email or password is incorrect.',
+      'auth/wrong-password': 'Email or password is incorrect.',
+      'auth/user-not-found': 'No account with that email. Tap Create account to make one.',
+      'auth/email-already-in-use': 'An account with this email already exists. Sign in instead, or reset your password.',
+      'auth/weak-password': 'Use a stronger password with at least 6 characters.',
+      'auth/invalid-email': 'Enter a valid email address.',
+      'auth/missing-password': 'Enter your password.',
+      'auth/user-disabled': 'This account has been turned off.',
+      'auth/popup-closed-by-user': '',
       'auth/network-request-failed': 'No connection. Check your internet and try again.',
       'auth/too-many-requests': 'Too many attempts. Wait a minute and try again.'
     })[e && e.code] || `Sign-in didn't work (${(e && e.code) || 'unknown error'}). Please try again.`;
@@ -781,8 +853,20 @@ if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('PASTE')) {
           } else if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code)) app.error(authMsg(e));
         }
       },
+      async emailSignIn(email, pw) {
+        try { await A.signInWithEmailAndPassword(auth, email, pw); } catch (e) { app.error(authMsg(e)); }
+      },
+      async emailSignUp(name, email, pw) {
+        try { pendingName = name; const c = await A.createUserWithEmailAndPassword(auth, email, pw); await A.updateProfile(c.user, {displayName: name}); }
+        catch (e) { pendingName = ''; app.error(authMsg(e)); }
+      },
+      async resetPassword(email) {
+        try { await A.sendPasswordResetEmail(auth, email); app.ok(`If an account exists for ${email}, a reset link is on its way. Check your inbox and spam folder.`); }
+        catch (e) { if (e.code === 'auth/user-not-found') app.ok(`If an account exists for ${email}, a reset link is on its way.`); else app.error(authMsg(e)); }
+      },
       async signOut() { await A.signOut(auth); location.hash = ''; location.reload(); }
     };
+    let pendingName = '';
     A.getRedirectResult(auth).catch(e => app.error(authMsg(e)));
     const mapErr = e => ({code: ({'unauthenticated': 'permission-denied', 'resource-exhausted': 'resource_exhausted'})[e.code] || e.code, message: e.message});
     // Firestore writes wait for the server; when offline they are queued locally, so don't block the UI forever.
@@ -803,7 +887,7 @@ if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('PASTE')) {
     });
     let started = false;
     A.onAuthStateChanged(auth, u => {
-      if (u) { if (!started) { started = true; app.start({db: {doc: p => wrapDoc(F.doc(db, p))}, uid: u.uid, name: u.displayName || u.email || '', email: u.email || '', photo: u.photoURL || ''}); } }
+      if (u) { if (!started) { started = true; app.start({db: {doc: p => wrapDoc(F.doc(db, p))}, uid: u.uid, name: u.displayName || pendingName || '', email: u.email || '', photo: u.photoURL || ''}); } }
       else if (started) location.reload();
       else app.signedOut({});
     });

@@ -5,7 +5,8 @@ A personal finance tracker with Google sign-in. Each user's data is stored in Fi
 ## 1. Create the Firebase project (free)
 
 1. Go to https://console.firebase.google.com and click **Create a project**. Any name works (for example `money-tracker`). Google Analytics is optional.
-2. **Turn on Google sign-in:** Build > Authentication > Get started > Sign-in method > Google > Enable > choose your support email > Save.
+2. **Turn on sign-in:** Build > Authentication > Get started > Sign-in method. Enable **Google** (choose your support email) and **Email/Password**, then Save.
+   Under Authentication > Settings > Authorized domains, add your website's address (for Render: `money-tracker-ai7v.onrender.com`).
 3. **Create the database:** Build > Firestore Database > Create database > choose a location near you > start in **production mode**.
 4. **Paste the security rules:** in Firestore, open the **Rules** tab, replace everything with the contents of `firestore.rules`, and click **Publish**.
 5. **Register the website:** Project settings (gear icon) > General > Your apps > the `</>` (Web) icon > give it a name > Register. Copy the `firebaseConfig` values shown.
