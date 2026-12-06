@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Each user's profile: starting balance and custom categories.
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.startCents is int
+        && request.resource.data.customIn is list && request.resource.data.customIn.size() <= 60
+        && request.resource.data.customOut is list && request.resource.data.customOut.size() <= 60;
+
+      // Each user's transactions. Nobody else can read or write them.
+      match /txns/{txId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.type in ['in', 'out']
+          && request.resource.data.cents is int
+          && request.resource.data.cents > 0
+          && request.resource.data.cents <= 100000000000
+          && request.resource.data.ts is number
+          && request.resource.data.note is string && request.resource.data.note.size() <= 140
+          && request.resource.data.category is string && request.resource.data.category.size() <= 40;
+      }
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
